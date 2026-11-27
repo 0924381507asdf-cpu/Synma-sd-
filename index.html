@@ -1284,7 +1284,7 @@
                 return;
             }
 
-            const email = (document.getElementById('auth-email').value || '').trim();
+            const email = cleanEmail(document.getElementById('auth-email').value);
             const password = document.getElementById('auth-password').value || '';
             const fullName = (document.getElementById('auth-name').value || '').trim();
 
@@ -1336,8 +1336,17 @@
             }
         };
 
+        // Removes invisible direction marks / spaces that Arabic keyboards add, and converts Arabic digits
+        function cleanEmail(v) {
+            return (v || '')
+                .replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u00A0\s]/g, '')
+                .replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x0660)
+                .replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x06F0)
+                .toLowerCase();
+        }
+
         window.handleResetPassword = async function() {
-            const email = (document.getElementById('auth-email').value || '').trim();
+            const email = cleanEmail(document.getElementById('auth-email').value);
             if (!email) {
                 showAuthError('اكتب بريدك الإلكتروني أولاً ثم اضغط على «نسيت كلمة المرور؟».');
                 return;
